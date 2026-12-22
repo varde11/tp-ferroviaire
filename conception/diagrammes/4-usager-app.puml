@@ -1,0 +1,66 @@
+@startuml 4-usager-app
+title usager-app : recherche et réservation (MVC)
+skinparam shadowing false
+hide empty members
+
+package "Vues (Thymeleaf)" {
+    class "recherche.html" as V1 <<Vue>>
+    class "resultats.html" as V2 <<Vue>>
+    class "reservation.html" as V3 <<Vue>>
+}
+
+package controllers {
+    class TrajetViewController <<Controller>> {
+        +afficherRecherche()
+        +chercher(depart, arrivee, date)
+    }
+    class ReservationViewController <<Controller>> {
+        +reserver(demande)
+        +consulter(id)
+        +annuler(id)
+    }
+    class TrainController <<RestController>> {
+        +consulterTrain(matricule) : Train
+    }
+}
+
+package services {
+    class UsagerService
+}
+
+package clients {
+    class GestionClient <<RestClient>> {
+        +consulterTrain(matricule) : Train
+        +listerGares() : List<Gare>
+        +rechercherTrajets(depart, arrivee, date) : List<Trajet>
+        +consulterTrajet(id) : Trajet
+        +reserver(demande) : Reservation
+        +consulterReservation(id) : Reservation
+        +annulerReservation(id)
+    }
+}
+
+package "Modèles générés par OpenAPI" {
+    class Gare
+    class Train
+    class Trajet
+    class DemandeReservation
+    class Reservation
+}
+
+class "API REST gestion-app" as API <<externe>>
+
+V1 <-- TrajetViewController
+V2 <-- TrajetViewController
+V3 <-- ReservationViewController
+TrajetViewController --> UsagerService
+ReservationViewController --> UsagerService
+TrainController --> UsagerService
+UsagerService --> GestionClient
+GestionClient --> API : HTTP / JSON
+GestionClient ..> Gare
+GestionClient ..> Train
+GestionClient ..> Trajet
+GestionClient ..> DemandeReservation
+GestionClient ..> Reservation
+@enduml

@@ -1,0 +1,43 @@
+@startuml 1-vue-ensemble
+title Vue d'ensemble : MVC et interactions entre composants
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "Navigateur" {
+    class "IHM Gestionnaires" as IhmG <<Vue>>
+    class "IHM Usager" as IhmU <<Vue>>
+}
+
+package "usager-app (port 8081)" {
+    class "ViewControllers usager" as UC <<Contrôleur>>
+    class "Services usager" as US <<Modèle>>
+    class GestionClient <<Client REST>>
+}
+
+package "gestion-app (port 8080)" {
+    class "RestControllers" as RC <<Contrôleur>>
+    class "ViewControllers gestion" as GC <<Contrôleur>>
+    class "Services métier" as GS <<Modèle>>
+    class "Repositories JPA" as GR <<Modèle>>
+}
+
+package "cartographie-lib" {
+    interface CartographieService <<API Java>>
+    class "Modèle du réseau" as CM <<Modèle>>
+}
+
+class "H2" as DB <<Base de données>>
+
+IhmG --> GC : HTTP / HTML
+IhmU --> UC : HTTP / HTML
+UC --> US
+US --> GestionClient
+GestionClient --> RC : REST / JSON\n(contrat OpenAPI)
+RC --> GS
+GC --> GS
+GS --> CartographieService : appel Java
+CartographieService --> CM
+GS --> GR
+GR --> DB
+@enduml

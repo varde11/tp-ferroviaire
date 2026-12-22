@@ -1,0 +1,79 @@
+@startuml 2-cartographie-lib
+title cartographie-lib : fr.cours.info.tp.ferroviaire.cartographie
+skinparam shadowing false
+hide empty members
+
+package services {
+    interface CartographieService {
+        +creerGare(nom, nombreQuais) : Gare
+        +modifierGare(nom, nouveauNom, nombreQuais) : Gare
+        +supprimerGare(nom)
+        +rechercherGare(nom) : Optional<Gare>
+        +listerGares() : List<Gare>
+        +creerCheminDeFer(id, distanceKm) : CheminDeFer
+        +modifierCheminDeFer(id, distanceKm) : CheminDeFer
+        +supprimerCheminDeFer(id)
+        +listerCheminsDeFer() : List<CheminDeFer>
+        +ajouterVoie(idChemin, numero, vitesseMaxKmh) : Voie
+        +supprimerVoie(idChemin, numero)
+        +creerAiguillage(origine, destination) : Aiguillage
+        +associerGare(idChemin, nomGare)
+        +associerChemins(idChemin1, idChemin2) : Jonction
+        +calculerDistance(chemins) : double
+        +rechercherItineraire(depart, arrivee) : Optional<Itineraire>
+    }
+    class CartographieServiceImpl
+}
+
+package models {
+    class Reseau
+    abstract class Extremite
+    class Gare {
+        -nom : String
+        -nombreQuais : int
+    }
+    class Jonction {
+        -id : String
+    }
+    class CheminDeFer {
+        -id : String
+        -distanceKm : double
+    }
+    class Voie {
+        -numero : int
+        -vitesseMaxKmh : int
+    }
+    class Aiguillage
+    class Itineraire {
+        +getDistanceKm() : double
+    }
+}
+
+package exceptions {
+    class CartographieException <<RuntimeException>>
+}
+
+CartographieService <|.. CartographieServiceImpl
+CartographieServiceImpl --> "1" Reseau
+CartographieServiceImpl ..> CartographieException : lève
+CartographieServiceImpl ..> Itineraire : calcule
+Reseau *-- "*" Extremite
+Reseau *-- "*" CheminDeFer
+Reseau *-- "*" Aiguillage
+Extremite <|-- Gare
+Extremite <|-- Jonction
+CheminDeFer "*" --> "0..2" Extremite : relie
+CheminDeFer *-- "1..*" Voie
+Aiguillage --> "1" Voie : origine
+Aiguillage --> "1" Voie : destination
+Itineraire o-- "1..* {ordonné}" CheminDeFer
+
+note right of Voie
+  Une voie peut servir dans les deux sens,
+  mais dans un seul sens à un instant donné.
+end note
+note bottom of Jonction
+  Point de raccord entre deux chemins
+  de fer, sans gare.
+end note
+@enduml

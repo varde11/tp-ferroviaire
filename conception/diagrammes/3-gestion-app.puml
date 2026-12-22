@@ -1,0 +1,157 @@
+@startuml 3-gestion-app
+title gestion-app : trains, trajets et réservations (MVC)
+skinparam shadowing false
+hide empty members
+
+package "Vues (Thymeleaf)" {
+    class "ihm_reseau.html" as VR <<Vue>>
+    class "ihm_train.html" as VT <<Vue>>
+    class "ihm_trajet.html" as VJ <<Vue>>
+}
+
+package controllers {
+    class ReseauViewController <<Controller>>
+    class TrainViewController <<Controller>>
+    class TrajetViewController <<Controller>>
+    class GareController <<RestController>>
+    class TrainController <<RestController>>
+    class TrajetController <<RestController>>
+    class ReservationController <<RestController>>
+}
+
+package services {
+    class ReseauService
+    class TrainService {
+        +creer(matricule) : Train
+        +rechercher(matricule) : Train
+        +modifier(train) : Train
+        +supprimer(matricule)
+        +ajouterWagon(matricule, nombrePlaces) : Wagon
+        +supprimerWagon(matricule, numero)
+    }
+    class TrajetService {
+        +creer(depart, matricule, etapes) : Trajet
+        +modifier(trajet) : Trajet
+        +supprimer(id)
+        +rechercher(depart, arrivee, date) : List<Trajet>
+        +calculerDuree(trajet) : Duration
+    }
+    class ReservationService {
+        +reserver(demande) : Reservation
+        +consulter(id) : Reservation
+        +annuler(id)
+    }
+}
+
+package "bdd.repositories" {
+    interface GareRepository
+    interface CheminDeFerRepository
+    interface AiguillageRepository
+    interface TrainRepository {
+        +findByMatricule(matricule) : TrainDAO
+    }
+    interface TrajetRepository
+    interface ReservationRepository
+}
+
+package "bdd.models" {
+    class GareDAO {
+        nom : String
+        nombreQuais : int
+    }
+    abstract class ExtremiteDAO {
+        id : Long
+    }
+    class JonctionDAO {
+        code : String
+    }
+    class AiguillageDAO {
+        id : Long
+    }
+    class CheminDeFerDAO {
+        id : Long
+        code : String
+        distanceKm : double
+    }
+    class VoieDAO {
+        numero : int
+        vitesseMaxKmh : int
+    }
+    class TrainDAO {
+        id : Long
+        matricule : String
+        type : TER | TGV
+        vitesseMaxKmh : int
+    }
+    class WagonDAO {
+        numero : int
+    }
+    class PlaceDAO {
+        numero : int
+        position : FENETRE | COULOIR
+    }
+    class TrajetDAO {
+        id : Long
+        dateDepart : LocalDateTime
+    }
+    class EtapeDAO {
+        ordre : int
+        quai : int
+        heureArrivee : LocalDateTime
+        heureDepart : LocalDateTime
+    }
+    class ReservationDAO {
+        id : UUID
+        nomUsager : String
+    }
+}
+
+interface CartographieService <<cartographie-lib>>
+
+VR <-- ReseauViewController
+VT <-- TrainViewController
+VJ <-- TrajetViewController
+ReseauViewController --> ReseauService
+TrainViewController --> TrainService
+TrajetViewController --> TrajetService
+GareController --> ReseauService
+TrainController --> TrainService
+TrajetController --> TrajetService
+ReservationController --> ReservationService
+
+ReseauService --> CartographieService
+TrajetService --> CartographieService
+TrajetService --> TrainService
+ReservationService --> TrajetService
+
+ReseauService --> GareRepository
+ReseauService --> CheminDeFerRepository
+ReseauService --> AiguillageRepository
+TrainService --> TrainRepository
+TrajetService --> TrajetRepository
+ReservationService --> ReservationRepository
+
+GareRepository ..> GareDAO
+CheminDeFerRepository ..> CheminDeFerDAO
+AiguillageRepository ..> AiguillageDAO
+TrainRepository ..> TrainDAO
+TrajetRepository ..> TrajetDAO
+ReservationRepository ..> ReservationDAO
+
+ExtremiteDAO <|-- GareDAO
+ExtremiteDAO <|-- JonctionDAO
+CheminDeFerDAO "*" --> "0..2" ExtremiteDAO
+AiguillageDAO --> "1" VoieDAO : origine
+AiguillageDAO --> "1" VoieDAO : destination
+CheminDeFerDAO *-- "1..*" VoieDAO
+TrainDAO *-- "*" WagonDAO
+WagonDAO *-- "1..*" PlaceDAO
+TrajetDAO "*" --> "0..1" TrainDAO
+TrajetDAO *-- "2..*" EtapeDAO
+EtapeDAO "*" --> "1" GareDAO
+EtapeDAO "*" --> "* {ordonné}" VoieDAO : voies empruntées\npour arriver
+ReservationDAO "*" --> "1" TrajetDAO
+ReservationDAO "*" --> "1" PlaceDAO
+ReservationDAO "*" --> "1" EtapeDAO : montée
+ReservationDAO "*" --> "1" EtapeDAO : descente
+@enduml
