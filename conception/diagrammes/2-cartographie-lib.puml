@@ -43,9 +43,9 @@ package models {
         -numero : int
         -vitesseMaxKmh : int
     }
-    class Aiguillage
-    class Itineraire {
-        +getDistanceKm() : double
+    class Aiguillage <<record>>
+    class Itineraire <<record>> {
+        -distanceKm : double
     }
 }
 
@@ -63,10 +63,11 @@ Reseau *-- "*" Aiguillage
 Extremite <|-- Gare
 Extremite <|-- Jonction
 CheminDeFer "*" --> "0..2" Extremite : relie
-CheminDeFer *-- "1..*" Voie
+CheminDeFer "1" *--> "*" Voie
 Aiguillage --> "1" Voie : origine
 Aiguillage --> "1" Voie : destination
 Itineraire o-- "1..* {ordonné}" CheminDeFer
+Itineraire --> "2" Gare : départ, arrivée
 
 note right of Voie
   Une voie peut servir dans les deux sens,

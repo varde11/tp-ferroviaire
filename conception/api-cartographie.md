@@ -19,25 +19,25 @@ Point d'entrée unique : l'interface `CartographieService`
 |---|---|---|
 | `CheminDeFer creerCheminDeFer(String id, double distanceKm)` | Crée un chemin de fer | identifiant déjà pris, distance négative ou nulle |
 | `CheminDeFer modifierCheminDeFer(String id, double distanceKm)` | Change la distance | chemin inconnu, distance négative ou nulle |
-| `void supprimerCheminDeFer(String id)` | Supprime le chemin, ses voies et leurs aiguillages | chemin inconnu |
+| `void supprimerCheminDeFer(String id)` | Supprime le chemin, ses voies et leurs aiguillages, et libère les chemins raccordés | chemin inconnu |
 | `List<CheminDeFer> listerCheminsDeFer()` | Liste les chemins de fer | aucune |
 | `Voie ajouterVoie(String idChemin, int numero, int vitesseMaxKmh)` | Ajoute une voie | chemin inconnu, numéro déjà pris, vitesse négative ou nulle |
 | `void supprimerVoie(String idChemin, int numero)` | Supprime une voie | voie inconnue |
-| `Aiguillage creerAiguillage(Voie origine, Voie destination)` | Permet de passer d'une voie à l'autre | voies identiques ou sans point commun |
+| `Aiguillage creerAiguillage(Voie origine, Voie destination)` | Permet de passer d'une voie à l'autre | voie absente du réseau, voies identiques ou sans point commun, aiguillage déjà créé |
 
 ## Associations
 
 | Méthode | Rôle | Erreurs |
 |---|---|---|
-| `void associerGare(String idChemin, String nomGare)` | Place une gare à une extrémité libre du chemin | chemin ou gare inconnu, aucune extrémité libre |
-| `Jonction associerChemins(String idChemin1, String idChemin2)` | Raccorde deux chemins bout à bout, sans gare | chemin inconnu, aucune extrémité libre |
+| `void associerGare(String idChemin, String nomGare)` | Place une gare à une extrémité libre du chemin | chemin ou gare inconnu, aucune extrémité libre, gare déjà rattachée |
+| `Jonction associerChemins(String idChemin1, String idChemin2)` | Raccorde deux chemins bout à bout, sans gare | chemin inconnu ou donné deux fois, aucune extrémité libre |
 
 ## Calculs
 
 | Méthode | Rôle | Erreurs |
 |---|---|---|
 | `double calculerDistance(List<CheminDeFer> chemins)` | Additionne les distances d'une succession de chemins | chemins qui ne se suivent pas |
-| `Optional<Itineraire> rechercherItineraire(String depart, String arrivee)` | Trouve l'itinéraire le plus court | gare inconnue ; vide si les gares ne sont pas reliées |
+| `Optional<Itineraire> rechercherItineraire(String depart, String arrivee)` | Trouve l'itinéraire le plus court, par des chemins ayant au moins une voie | gare inconnue, gares identiques ; vide si les gares ne sont pas reliées |
 
 Toutes les erreurs sont signalées par `CartographieException` (non vérifiée).
 
