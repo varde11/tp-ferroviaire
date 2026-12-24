@@ -1,15 +1,14 @@
-# Configuration locale des IDE
+
 .idea/
 .vscode/
 out/
 
-# Chaque projet possède son propre dépôt git
 /cartographie-lib/
 /cartographie-lib-collab/
 /gestion-app/
 /usager-app/
 /repo_dist_git/
 
-# Documents fournis par l'enseignant
+
 /tp_api_outillage.pdf
 /AppConfig.java
