@@ -1,0 +1,20 @@
+meta {
+  name: Consulter un train
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{gestion}}/train/consulter?matricule=TER-1
+  body: none
+  auth: none
+}
+
+params:query {
+  matricule: TER-1
+}
+
+assert {
+  res.status: eq 200
+  res.body.wagons.length: eq 3
+}

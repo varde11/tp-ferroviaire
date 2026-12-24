@@ -1,0 +1,19 @@
+meta {
+  name: Consulter un train depuis usager-app
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{usager}}/train?matricule=TER-1
+  body: none
+  auth: none
+}
+
+params:query {
+  matricule: TER-1
+}
+
+assert {
+  res.status: eq 200
+}

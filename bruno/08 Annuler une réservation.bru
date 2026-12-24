@@ -1,0 +1,15 @@
+meta {
+  name: Annuler une réservation
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{gestion}}/reservations/{{reservationId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

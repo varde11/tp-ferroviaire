@@ -6,7 +6,9 @@ hide empty members
 package "Vues (Thymeleaf)" {
     class "ihm_reseau.html" as VR <<Vue>>
     class "ihm_train.html" as VT <<Vue>>
-    class "ihm_trajet.html" as VJ <<Vue>>
+    class "ihm_trains.html" as VTS <<Vue>>
+    class "ihm_trajets.html" as VJ <<Vue>>
+    class "ihm_trajet_saisie.html" as VJS <<Vue>>
 }
 
 package controllers {
@@ -24,17 +26,17 @@ package services {
     class TrainService {
         +creer(matricule) : Train
         +rechercher(matricule) : Train
-        +modifier(train) : Train
+        +modifier(matricule, type, vitesse) : Train
         +supprimer(matricule)
-        +ajouterWagon(matricule, nombrePlaces) : Wagon
+        +ajouterWagon(matricule, nombrePlaces)
         +supprimerWagon(matricule, numero)
     }
     class TrajetService {
-        +creer(depart, matricule, etapes) : Trajet
-        +modifier(trajet) : Trajet
+        +creer(demande) : Trajet
+        +modifier(id, demande) : Trajet
         +supprimer(id)
         +rechercher(depart, arrivee, date) : List<Trajet>
-        +calculerDuree(trajet) : Duration
+        +consulter(id) : Trajet
     }
     class ReservationService {
         +reserver(demande) : Reservation
@@ -45,6 +47,7 @@ package services {
 
 package "bdd.repositories" {
     interface GareRepository
+    interface JonctionRepository
     interface CheminDeFerRepository
     interface AiguillageRepository
     interface TrainRepository {
@@ -62,9 +65,7 @@ package "bdd.models" {
     abstract class ExtremiteDAO {
         id : Long
     }
-    class JonctionDAO {
-        code : String
-    }
+    class JonctionDAO
     class AiguillageDAO {
         id : Long
     }
@@ -97,6 +98,8 @@ package "bdd.models" {
     class EtapeDAO {
         ordre : int
         quai : int
+        arretMinutes : int
+        cheminsImposes : String
         heureArrivee : LocalDateTime
         heureDepart : LocalDateTime
     }
@@ -110,28 +113,42 @@ interface CartographieService <<cartographie-lib>>
 
 VR <-- ReseauViewController
 VT <-- TrainViewController
+VTS <-- TrainViewController
 VJ <-- TrajetViewController
+VJS <-- TrajetViewController
 ReseauViewController --> ReseauService
 TrainViewController --> TrainService
 TrajetViewController --> TrajetService
+TrajetViewController --> ReseauService
+TrajetViewController --> TrainService
 GareController --> ReseauService
 TrainController --> TrainService
 TrajetController --> TrajetService
 ReservationController --> ReservationService
 
 ReseauService --> CartographieService
-TrajetService --> CartographieService
-TrajetService --> TrainService
+TrajetService ..> CartographieService
+TrajetService --> ReseauService : itinéraire
 ReservationService --> TrajetService
 
 ReseauService --> GareRepository
+ReseauService --> JonctionRepository
+ReseauService --> TrajetRepository
 ReseauService --> CheminDeFerRepository
 ReseauService --> AiguillageRepository
 TrainService --> TrainRepository
+TrainService --> TrajetRepository
+TrainService --> ReservationRepository
 TrajetService --> TrajetRepository
+TrajetService --> GareRepository
+TrajetService --> CheminDeFerRepository
+TrajetService --> TrainRepository
+TrajetService --> ReservationRepository
 ReservationService --> ReservationRepository
+ReservationService --> TrajetRepository
 
 GareRepository ..> GareDAO
+JonctionRepository ..> JonctionDAO
 CheminDeFerRepository ..> CheminDeFerDAO
 AiguillageRepository ..> AiguillageDAO
 TrainRepository ..> TrainDAO

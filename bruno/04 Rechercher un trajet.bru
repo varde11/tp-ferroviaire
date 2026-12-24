@@ -1,0 +1,32 @@
+meta {
+  name: Rechercher un trajet
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{gestion}}/trajets?depart=Rennes&arrivee=Laval&date={{date}}
+  body: none
+  auth: none
+}
+
+params:query {
+  depart: Rennes
+  arrivee: Laval
+  date: {{date}}
+}
+
+vars:post-response {
+  trajetId: res.body[0].id
+}
+
+assert {
+  res.status: eq 200
+  res.body.length: gte 1
+}
+
+script:pre-request {
+  // Date dans deux jours, au format AAAA-MM-JJ
+  const jour = new Date(Date.now() + 2 * 24 * 3600 * 1000);
+  bru.setVar("date", jour.toISOString().slice(0, 10));
+}

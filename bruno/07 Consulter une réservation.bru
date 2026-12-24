@@ -1,0 +1,15 @@
+meta {
+  name: Consulter une réservation
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{gestion}}/reservations/{{reservationId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

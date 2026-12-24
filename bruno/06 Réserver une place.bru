@@ -1,0 +1,30 @@
+meta {
+  name: Réserver une place
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{gestion}}/reservations
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "trajetId": {{trajetId}},
+    "gareDepart": "Rennes",
+    "gareArrivee": "Laval",
+    "nomUsager": "Alix",
+    "positionSouhaitee": "FENETRE"
+  }
+}
+
+vars:post-response {
+  reservationId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+  res.body.position: eq FENETRE
+}

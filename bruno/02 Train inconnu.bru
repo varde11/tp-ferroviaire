@@ -1,0 +1,19 @@
+meta {
+  name: Train inconnu
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{gestion}}/train/consulter?matricule=X
+  body: none
+  auth: none
+}
+
+params:query {
+  matricule: X
+}
+
+assert {
+  res.status: eq 404
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Consulter un trajet
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{gestion}}/trajets/{{trajetId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.etapes.length: eq 3
+}
